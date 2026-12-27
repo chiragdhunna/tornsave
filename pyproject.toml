@@ -24,7 +24,7 @@ tornsave = "tornsave.cli:main"
 Repository = "https://github.com/chiragdhunna/tornsave"
 
 [dependency-groups]
-dev = ["pytest>=8.3,<10", "ruff>=0.11,<1"]
+dev = ["pytest>=8.3,<10", "ruff>=0.11,<1", "pytest-github-actions-annotate-failures>=0.3"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/tornsave"]
