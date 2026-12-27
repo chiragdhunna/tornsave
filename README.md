@@ -29,6 +29,7 @@ Each target saves step 2 over step 1. "Safe" means that every crash leaves a com
 | Model and optimizer in two files, each renamed safely | **Silent corruption** | **Silent corruption** |
 | PyTorch DCP into the same folder | **Silent corruption** | **Silent corruption** |
 | **PyTorch DCP into a new folder per step** | **Safe** | **Safe** |
+| Orbax `CheckpointManager`, keeping 1 step (Linux only) | Safe | Newest step does not load |
 
 - **Lost:** the load fails and the old checkpoint is gone.
 - **Silent corruption:** the load succeeds with a mix of two steps. This is the dangerous one.
@@ -36,7 +37,9 @@ Each target saves step 2 over step 1. "Safe" means that every crash leaves a com
 
 The DCP result reproduces an open PyTorch bug, [pytorch#204632](https://github.com/pytorch/pytorch/issues/204632), without being told where to look. It was tested in one process with one file per tensor.
 
-Measured on Windows with torch 2.16.0, safetensors 0.8.0 and numpy 2.5.5. Full data: [`results/bench-windows.json`](results/bench-windows.json). CI repeats the test on Linux and adds Orbax.
+For Orbax, tornsave saw no sync of a metadata file before the finished folder was renamed into place. A power loss at that moment can leave the file empty. The previous step may still be on disk, but the manager picks the newest one.
+
+Measured on Windows with torch 2.16.0, safetensors 0.8.0 and numpy 2.5.5. Full data: [`results/bench-windows.json`](results/bench-windows.json). CI repeats the test on Linux, with the same verdicts, and adds Orbax.
 
 ## Quick start
 
@@ -59,9 +62,9 @@ Write a class with three methods:
 ```python
 # mine.py
 class MySave:
-    def save(self, folder, step): ...  # contents must depend on step
-    def load(self, folder): ...  # what a restarted job would do; raise if nothing is there
-    def same(self, loaded, step): ...  # is this exactly what step saved?
+    def save(self, folder, step): ...        # contents must depend on step
+    def load(self, folder): ...              # what a restarted job would do; raise if nothing is there
+    def same(self, loaded, step): ...        # is this exactly what step saved?
 ```
 
 ```sh
