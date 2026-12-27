@@ -1,0 +1,50 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "tornsave"
+version = "0.1.0"
+description = "Crashes ML checkpoint saves at every write step and checks what loads"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+authors = [{ name = "Chirag Dhunna" }]
+keywords = ["checkpoint", "crash-consistency", "pytorch", "testing"]
+dependencies = []
+
+[project.optional-dependencies]
+libs = ["torch>=2.6", "safetensors>=0.5", "numpy>=2", "orbax-checkpoint>=0.11; sys_platform == 'linux'"]
+
+[project.scripts]
+tornsave = "tornsave.cli:main"
+
+[project.urls]
+Repository = "https://github.com/chiragdhunna/tornsave"
+
+[dependency-groups]
+dev = ["pytest>=8.3,<10", "ruff>=0.11,<1"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/tornsave"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["B", "E", "F", "I", "UP"]
+ignore = ["E501"]
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
