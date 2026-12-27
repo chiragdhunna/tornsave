@@ -36,6 +36,7 @@ jobs:
       - name: Show the results on the run page
         run: |
           jq -r '"::notice title=Crash results::" + ([.targets | to_entries[] | "\(.key): \(.value.killed)/\(.value.power_loss)"] | join(", "))' bench-linux.json
+          jq -r '.targets["orbax-manager"].first_findings[] | "::notice title=Orbax::\(.verdict), \(.crash) \(.where) => \(.result)"' bench-linux.json
       - uses: actions/upload-artifact@v7
         with:
           name: bench-linux
