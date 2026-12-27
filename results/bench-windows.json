@@ -1,0 +1,222 @@
+{
+  "platform": "Windows",
+  "versions": {
+    "torch": "2.16.0+cpu",
+    "safetensors": "0.8.0",
+    "numpy": "2.5.5"
+  },
+  "targets": {
+    "json-overwrite": {
+      "what": "write over the old file",
+      "operations": 2,
+      "crash_states": 4,
+      "outcomes": {
+        "safe": 2,
+        "lost": 2
+      },
+      "killed": "lost",
+      "power_loss": "lost",
+      "native_writes": false,
+      "first_findings": [
+        {
+          "verdict": "lost",
+          "crash": "killed",
+          "where": "after create model.json",
+          "result": "JSONDecodeError: Expecting value: line 1 column 1 (char 0)",
+          "guess": false
+        }
+      ]
+    },
+    "json-atomic": {
+      "what": "temporary file, then rename",
+      "operations": 3,
+      "crash_states": 6,
+      "outcomes": {
+        "safe": 5,
+        "lost": 1
+      },
+      "killed": "safe",
+      "power_loss": "lost",
+      "native_writes": false,
+      "first_findings": [
+        {
+          "verdict": "lost",
+          "crash": "power loss",
+          "where": "after rename model.json.tmp -> model.json; unsynced model.json lost",
+          "result": "JSONDecodeError: Expecting value: line 1 column 1 (char 0)",
+          "guess": false
+        }
+      ]
+    },
+    "json-atomic-fsync": {
+      "what": "temporary file, fsync, rename",
+      "operations": 4,
+      "crash_states": 5,
+      "outcomes": {
+        "safe": 5
+      },
+      "killed": "safe",
+      "power_loss": "safe",
+      "native_writes": false,
+      "first_findings": []
+    },
+    "two-files": {
+      "what": "model and optimizer, each atomic",
+      "operations": 8,
+      "crash_states": 9,
+      "outcomes": {
+        "safe": 5,
+        "silent": 4
+      },
+      "killed": "silent",
+      "power_loss": "silent",
+      "native_writes": false,
+      "first_findings": [
+        {
+          "verdict": "silent",
+          "crash": "killed",
+          "where": "after rename model.tmp -> model.pkl",
+          "result": "loaded without an error, but matches neither checkpoint",
+          "guess": false
+        }
+      ]
+    },
+    "numpy-savez": {
+      "what": "np.savez over the old file",
+      "operations": 6,
+      "crash_states": 12,
+      "outcomes": {
+        "safe": 2,
+        "lost": 10
+      },
+      "killed": "lost",
+      "power_loss": "lost",
+      "native_writes": false,
+      "first_findings": [
+        {
+          "verdict": "lost",
+          "crash": "killed",
+          "where": "after create ckpt.npz",
+          "result": "EOFError: No data left in file",
+          "guess": false
+        }
+      ]
+    },
+    "torch-save": {
+      "what": "torch.save over the old file",
+      "operations": 2,
+      "crash_states": 4,
+      "outcomes": {
+        "safe": 2,
+        "lost": 2
+      },
+      "killed": "lost",
+      "power_loss": "lost",
+      "native_writes": true,
+      "first_findings": [
+        {
+          "verdict": "lost",
+          "crash": "killed",
+          "where": "after create ckpt.pt (native)",
+          "result": "UnpicklingError: Cannot use ``weights_only=True`` with a checkpoint that is not in the zipfile format, such as one saved before PyTorch 1",
+          "guess": false
+        }
+      ]
+    },
+    "torch-atomic": {
+      "what": "torch.save, then rename",
+      "operations": 3,
+      "crash_states": 6,
+      "outcomes": {
+        "safe": 5,
+        "lost": 1
+      },
+      "killed": "safe",
+      "power_loss": "lost",
+      "native_writes": false,
+      "first_findings": [
+        {
+          "verdict": "lost",
+          "crash": "power loss",
+          "where": "after rename ckpt.tmp -> ckpt.pt; unsynced ckpt.pt lost",
+          "result": "UnpicklingError: Cannot use ``weights_only=True`` with a checkpoint that is not in the zipfile format, such as one saved before PyTorch 1",
+          "guess": false
+        }
+      ]
+    },
+    "torch-atomic-fsync": {
+      "what": "torch.save, fsync, rename",
+      "operations": 4,
+      "crash_states": 5,
+      "outcomes": {
+        "safe": 5
+      },
+      "killed": "safe",
+      "power_loss": "safe",
+      "native_writes": false,
+      "first_findings": []
+    },
+    "safetensors": {
+      "what": "save_file over the old file",
+      "operations": 3,
+      "crash_states": 6,
+      "outcomes": {
+        "safe": 5,
+        "lost": 1
+      },
+      "killed": "safe",
+      "power_loss": "unknown",
+      "native_writes": true,
+      "first_findings": [
+        {
+          "verdict": "lost",
+          "crash": "power loss",
+          "where": "after rename model.safetensors.native-tmp -> model.safetensors (native); unsynced model.safetensors lost",
+          "result": "SafetensorError: Error while deserializing: header too small",
+          "guess": true
+        }
+      ]
+    },
+    "dcp-overwrite": {
+      "what": "PyTorch DCP into the same folder",
+      "operations": 11,
+      "crash_states": 12,
+      "outcomes": {
+        "safe": 6,
+        "lost": 5,
+        "silent": 1
+      },
+      "killed": "silent",
+      "power_loss": "silent",
+      "native_writes": false,
+      "first_findings": [
+        {
+          "verdict": "lost",
+          "crash": "killed",
+          "where": "after create ckpt/__0_0.distcp",
+          "result": "CheckpointException: CheckpointException ranks:dict_keys([0])",
+          "guess": false
+        },
+        {
+          "verdict": "silent",
+          "crash": "killed",
+          "where": "after write ckpt/__0_0.distcp [0:13545]",
+          "result": "loaded without an error, but matches neither checkpoint",
+          "guess": false
+        }
+      ]
+    },
+    "dcp-new-folder": {
+      "what": "PyTorch DCP, new folder per step",
+      "operations": 11,
+      "crash_states": 12,
+      "outcomes": {
+        "safe": 12
+      },
+      "killed": "safe",
+      "power_loss": "safe",
+      "native_writes": false,
+      "first_findings": []
+    }
+  }
+}
