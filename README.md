@@ -62,9 +62,9 @@ Write a class with three methods:
 ```python
 # mine.py
 class MySave:
-    def save(self, folder, step): ...        # contents must depend on step
-    def load(self, folder): ...              # what a restarted job would do; raise if nothing is there
-    def same(self, loaded, step): ...        # is this exactly what step saved?
+    def save(self, folder, step): ...  # contents must depend on step
+    def load(self, folder): ...  # what a restarted job would do; raise if nothing is there
+    def same(self, loaded, step): ...  # is this exactly what step saved?
 ```
 
 ```sh
